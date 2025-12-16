@@ -1,0 +1,107 @@
+/* =============================================
+   REGISTRASI.CSS - Style untuk Login & Register
+   ============================================= */
+
+body {
+  margin: 0;
+  font-family: Poppins, system-ui;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(
+      rgba(91, 60, 35, 0.92),
+      rgba(245, 239, 230, 0.95)
+    ),
+    url("https://www.transparenttextures.com/patterns/batik.png");
+}
+
+/* BOX CONTAINER */
+.box {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 2rem 1.8rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+.box::after {
+  content: "";
+  position: absolute;
+  left: -60px;
+  bottom: -60px;
+  width: 240px;
+  height: 240px;
+  background: url("https://svgshare.com/i/14rC.svg") no-repeat center;
+  background-size: contain;
+  opacity: 0.06;
+}
+
+/* TYPOGRAPHY */
+h2 {
+  text-align: center;
+  color: #8b4513;
+  font-weight: 900;
+  margin: 0;
+}
+
+.sub {
+  text-align: center;
+  color: #6f5a44;
+  margin: 0.6rem 0 1.2rem;
+}
+
+/* ALERT BOXES */
+.alertx {
+  display: none;
+  background: #fff2f2;
+  color: #9b1c1c;
+  border: 1px solid #ffd3d3;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+.okx {
+  display: none;
+  background: #effff1;
+  color: #1f7a2e;
+  border: 1px solid #bdf0c5;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+/* BUTTON */
+.btn-main {
+  width: 100%;
+  background: #8b4513;
+  border: none;
+  color: #fff;
+  padding: 0.8rem;
+  border-radius: 30px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.btn-main:hover {
+  background: #6f3510;
+}
+
+/* LINK */
+a {
+  color: #8b4513;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}

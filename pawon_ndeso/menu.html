@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menu — Pawon Ndeso</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="asset/css/menu.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="logo">Pawon Ndeso</div>
+      <ul class="nav-center">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html" class="active">Menu</a></li>
+        <li><a href="reservasi.html">Reservasi</a></li>
+      </ul>
+      <ul class="nav-right" id="navAuth"></ul>
+    </nav>
+
+    <header class="hero">
+      <div class="containerx">
+        <h1>Menu Pawon Ndeso</h1>
+        <p>
+          50 Masakan Jawa + 25 Minuman. Untuk tambah ke keranjang dan checkout,
+          user harus login.
+        </p>
+      </div>
+    </header>
+
+    <section>
+      <div class="containerx">
+        <div class="tabs">
+          <button id="btnFood" class="tab-btn active" onclick="openTab('food')">
+            Makanan (50)
+          </button>
+          <button id="btnDrink" class="tab-btn" onclick="openTab('drink')">
+            Minuman (25)
+          </button>
+        </div>
+
+        <div id="food" class="grid"></div>
+        <div id="drink" class="grid" style="display: none"></div>
+      </div>
+    </section>
+
+    <div class="cart-btn" onclick="toggleCart()">
+      Keranjang (<span id="cartCount">0</span>)
+    </div>
+
+    <aside class="cart-panel" id="cartPanel">
+      <div class="cart-head">
+        <h5>Keranjang</h5>
+        <button class="close-btn" onclick="toggleCart()">Tutup</button>
+      </div>
+
+      <div id="cartItems" style="margin-top: 1rem"></div>
+
+      <div class="totalBox">
+        <label class="form-label fw-bold">Tipe Pesanan</label>
+        <select id="orderType" class="form-select">
+          <option value="dinein">Dine In</option>
+          <option value="takeaway">Take Away (+ Rp 5.000)</option>
+        </select>
+
+        <label class="form-label fw-bold mt-3">Pembayaran</label>
+        <select id="payMethod" class="form-select">
+          <option>OVO</option>
+          <option>DANA</option>
+          <option>GoPay</option>
+          <option>Transfer Bank</option>
+        </select>
+
+        <p class="mt-3 fw-bold">Total: Rp <span id="total">0</span></p>
+        <button class="checkout" onclick="checkout()">Checkout</button>
+        <p style="color: #6f5a44; font-size: 0.9rem; margin-top: 0.6rem">
+          *Simulasi frontend, belum payment gateway.
+        </p>
+      </div>
+    </aside>
+
+    <footer>
+      <p style="font-weight: 800; margin: 0">Pawon Ndeso</p>
+      <p style="margin: 0.2rem 0 0; font-size: 0.9rem">
+        Masakan Jawa Rumahan • © 2025
+      </p>
+    </footer>
+
+    <script>
+      const navAuth = document.getElementById("navAuth");
+      const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+      if (currentUser) {
+        navAuth.innerHTML = `<li style="color:#f4c27a;font-weight:800">Sugeng rawuh, ${currentUser.username}</li>
+  <li><a href="#" onclick="logout()">Logout</a></li>`;
+      } else {
+        navAuth.innerHTML = `<li><a href="login.html">Login</a></li><li><a href="register.html">Register</a></li>`;
+      }
+      function logout() {
+        localStorage.removeItem("login");
+        localStorage.removeItem("currentUser");
+        location.href = "index.html";
+      }
+
+      const foods = [
+        "Pempek Palembang",
+        "Nasi Gudeg",
+        "Nasi Pecel",
+        "Rawon",
+        "Soto Ayam Lamongan",
+        "Soto Kudus",
+        "Bakmi Jawa Godhog",
+        "Bakmi Jawa Goreng",
+        "Mie Lethek",
+        "Tahu Tek",
+        "Tahu Gimbal",
+        "Tempe Mendoan",
+        "Ayam Mentega",
+        "Tahu Balado",
+        "Telur Balado",
+        "Ayam Goreng",
+        "Bakso",
+        "Ayam Bakar",
+        "Ayam Pedas",
+        "Ayam Geprek",
+        "Ayam Gulai",
+        "Ikan Goreng Sambal",
+        "Nasi Urap",
+        "Nasi Kuning",
+        "Sate Ayam",
+        "Sate Kambing",
+        "Tongseng Sapi",
+        "Oseng Mercon",
+        "Oseng Tongkol",
+        "Capcay",
+        "Sayur Lodeh",
+        "Sayur Asem",
+        "Tumis Kangkung",
+        "Gudeg",
+        "Krecek Pedas",
+        "Sambal Goreng Kentang",
+        "Brongkos",
+        "Perkedel Kentang",
+        "Perkedel Jagung",
+        "Nasi Campur",
+        "Sop Buntut",
+        "Nasi Goreng",
+        "Opor Ayam",
+        "Empal Gepuk",
+        "Pepes Tahu",
+        "Tumis Jantung Pisang",
+        "Gorengan",
+        "Tahu Walik",
+        "Klepon",
+        "Getuk Lindri",
+      ]; // 50
+
+      const drinks = [
+        "Es Teh Manis",
+        "Teh Tawar Panas",
+        "Es Jeruk",
+        "Jeruk Panas",
+        "Es Lemon Tea",
+        "Wedang Jahe",
+        "Wedang Uwuh",
+        "Wedang Ronde",
+        "Beras Kencur",
+        "Kunyit Asam",
+        "Teh Poci",
+        "Kopi Tubruk",
+        "Kopi Susu",
+        "Es Kopi Gula Aren",
+        "Susu Jahe",
+        "Air Mineral",
+        "Es Cincau",
+        "Es Teler",
+        "Es Buah",
+        "Es Kelapa",
+        "STMJ",
+        "Teh Tarik",
+        "Jahe Madu Hangat",
+        "Es Susu Coklat",
+        "Es Nutrisari",
+      ]; // 25
+
+      const foodImgs = [
+        "https://images.pexels.com/photos/34438036/pexels-photo-34438036.jpeg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Gudeg_Ayam.jpg/640px-Gudeg_Ayam.jpg",
+        "https://i.pinimg.com/736x/5a/22/88/5a2288ad53b44a8c7ad71d2e4534b837.jpg",
+        "https://i.pinimg.com/736x/0e/57/10/0e57106e9b023837bb711411d5173681.jpg",
+        "https://images.pexels.com/photos/12676932/pexels-photo-12676932.jpeg",
+        "https://i.pinimg.com/736x/01/79/c5/0179c540b9250035203b712ee9e15cc9.jpg",
+        "https://i.pinimg.com/736x/21/53/82/21538258bfdb40d91e3fe09c5faab7d0.jpg",
+        "https://plus.unsplash.com/premium_photo-1695044277387-4ee7eaf417ff?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.unsplash.com/photo-1599314250681-8e05113e0e1b?q=80&w=2080&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.unsplash.com/photo-1680173073730-852e0ec93bec?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.unsplash.com/photo-1754636218784-97b31ea9d052?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Tempe_mendoan_sambal_kecap.jpg/640px-Tempe_mendoan_sambal_kecap.jpg",
+        "https://images.pexels.com/photos/30604608/pexels-photo-30604608.jpeg",
+        "https://images.unsplash.com/photo-1546069901-5ec6a79120b0?q=80&w=1476&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.pexels.com/photos/691114/pexels-photo-691114.jpeg",
+        "https://images.pexels.com/photos/2338407/pexels-photo-2338407.jpeg",
+        "https://images.pexels.com/photos/15862941/pexels-photo-15862941.jpeg",
+        "https://images.pexels.com/photos/29908653/pexels-photo-29908653.jpeg",
+        "https://images.pexels.com/photos/16845335/pexels-photo-16845335.jpeg",
+        "https://images.pexels.com/photos/14272918/pexels-photo-14272918.jpeg",
+        "https://images.pexels.com/photos/17696671/pexels-photo-17696671.jpeg",
+        "https://images.pexels.com/photos/31336122/pexels-photo-31336122.jpeg",
+        "https://images.pexels.com/photos/9042084/pexels-photo-9042084.jpeg",
+        "https://i.pinimg.com/736x/11/0d/bf/110dbf815f4639f0bebcc165ff56f3c0.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/CHICKEN_SATAY.jpg/640px-CHICKEN_SATAY.jpg",
+        "https://images.unsplash.com/photo-1628586334715-df49a9a25b81?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Tongseng_Sapi.jpg/640px-Tongseng_Sapi.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Oseng_mercon.jpg/640px-Oseng_mercon.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Oseng-oseng_Tongkol_Madura_Cakalan_Ghesseng.jpg/640px-Oseng-oseng_Tongkol_Madura_Cakalan_Ghesseng.jpg",
+        "https://i.pinimg.com/736x/0d/ff/2b/0dff2b3941c8ad6f391dc10e5c23ef65.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Lodeh.jpg/640px-Lodeh.jpg",
+        "https://i.pinimg.com/736x/c0/b6/34/c0b634700fbbddcdc963299b31374d84.jpg",
+        "https://i.pinimg.com/1200x/7d/39/8a/7d398aaece5ccbcdc0ce655a3914be50.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Gudeg_Ayam.jpg/640px-Gudeg_Ayam.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Krecek_Yogyakarta.jpg/640px-Krecek_Yogyakarta.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Sambal_Goreng_Kentang.jpg/640px-Sambal_Goreng_Kentang.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Nasi_Brongkos_3.jpg/640px-Nasi_Brongkos_3.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Perkedel_kentang_tanpa_daging.JPG/640px-Perkedel_kentang_tanpa_daging.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Perkedel_Jagung_Jakarta.jpg/640px-Perkedel_Jagung_Jakarta.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Nasi_Campur.jpg/640px-Nasi_Campur.jpg",
+        "https://images.pexels.com/photos/10066718/pexels-photo-10066718.jpeg",
+        "https://images.unsplash.com/photo-1647093953000-9065ed6f85ef?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://i.pinimg.com/1200x/e2/f9/2c/e2f92cd1c0bf76e59f7f9ee0e8ba636c.jpg",
+        "https://i.pinimg.com/1200x/6d/86/e2/6d86e2200042cd68f274ed324ed0ea8a.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/P%C3%A8p%C3%A8s_tahu_3.jpg/640px-P%C3%A8p%C3%A8s_tahu_3.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Tumis_Jantung_Pisang.jpg/640px-Tumis_Jantung_Pisang.jpg",
+        "https://i.pinimg.com/736x/eb/33/c7/eb33c7632c8e848308a4977e11fa3c18.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Tahu_walik.jpg/640px-Tahu_walik.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Klepon_Khas_Tulungagung.jpg/640px-Klepon_Khas_Tulungagung.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Getuk_Lindri_0000.jpg/640px-Getuk_Lindri_0000.jpg",
+      ];
+
+      const drinkImgs = [
+        "https://images.pexels.com/photos/13495013/pexels-photo-13495013.jpeg",
+        "https://images.pexels.com/photos/19165615/pexels-photo-19165615.jpeg",
+        "https://images.pexels.com/photos/35107687/pexels-photo-35107687.jpeg",
+        "https://images.unsplash.com/photo-1600271886742-f049cd451bba?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "https://images.pexels.com/photos/8959911/pexels-photo-8959911.jpeg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Saenggang-cha_6.jpg/640px-Saenggang-cha_6.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Wedang_Uwuh_Jawa.jpg/640px-Wedang_Uwuh_Jawa.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Wedang_Ronde_di_Malioboro.jpg/640px-Wedang_Ronde_di_Malioboro.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Jamu_beras_kencur_dengan_roti_bakar.jpg/640px-Jamu_beras_kencur_dengan_roti_bakar.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Miunman_Es_Kunyit_Asam.jpg/640px-Miunman_Es_Kunyit_Asam.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Minum_teh_ala_seorang_Earl_Inggris.jpg/640px-Minum_teh_ala_seorang_Earl_Inggris.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Kopi_Tubruk_Jakarta.jpg/640px-Kopi_Tubruk_Jakarta.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Coffee_in_Florence_%285771160779%29.jpg/640px-Coffee_in_Florence_%285771160779%29.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Es_Kopi_Susu_Gula_Aren.jpg/640px-Es_Kopi_Susu_Gula_Aren.jpg",
+        "https://cdn.pixabay.com/photo/2021/02/05/12/02/drink-5984354_1280.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Stilles_Mineralwasser.jpg/640px-Stilles_Mineralwasser.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Grass_jelly_and_soymilk_flickr_user_avlxyz.jpg/640px-Grass_jelly_and_soymilk_flickr_user_avlxyz.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Es_Campur_1.jpg/640px-Es_Campur_1.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Es_Buah.jpg/960px-Es_Buah.jpg?20180825040106",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Es_Kelapa_Muda.JPG/640px-Es_Kelapa_Muda.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Wedang_Tahu_Khas_Semarang.jpg/640px-Wedang_Tahu_Khas_Semarang.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Teh_Tarik.jpg/640px-Teh_Tarik.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Kopi_Jahe_Betawi.jpg/640px-Kopi_Jahe_Betawi.jpg",
+        "https://images.pexels.com/photos/11100423/pexels-photo-11100423.jpeg",
+        "https://images.pexels.com/photos/5566039/pexels-photo-5566039.jpeg",
+      ];
+
+      const foodDescs = [
+        "Bumbu medok khas Jawa yang meresap sempurna, yuk cobain!",
+        "Rasa rumahan yang bikin kenyang dan nagih.",
+        "Disajikan hangat, cocok banget buat makan siang atau malam.",
+        "Menu favorit Pawon Ndeso yang selalu jadi pilihan.",
+        "Porsi pas, nikmat disantap rame-rame bareng keluarga.",
+        "Olahan tradisional dengan cita rasa autentik Jawa.",
+        "Gurih, lezat, dan pas di lidah semua kalangan.",
+        "Masakan rumahan dengan resep turun-temurun.",
+        "Cocok buat kamu yang rindu masakan rumah.",
+        "Sekali coba, pasti pengen nambah lagi.",
+      ];
+
+      const drinkDescs = [
+        "Segar dan melepas dahaga, pas diminum kapan saja.",
+        "Disajikan dingin atau hangat sesuai menu pilihanmu.",
+        "Cocok menemani hidangan utama agar makin nikmat.",
+        "Minuman tradisional khas Nusantara yang menyehatkan.",
+        "Rasa ringan dan menyegarkan di setiap tegukan.",
+        "Pilihan tepat untuk melengkapi menu favoritmu.",
+        "Manisnya pas, bikin suasana makin santai.",
+        "Minuman klasik dengan rasa yang selalu dirindukan.",
+        "Seger di badan, nyaman di tenggorokan.",
+        "Jangan lupa tambah minumannya biar makin mantap.",
+      ];
+
+      const randFoodDesc = () =>
+        foodDescs[Math.floor(Math.random() * foodDescs.length)];
+
+      const randDrinkDesc = () =>
+        drinkDescs[Math.floor(Math.random() * drinkDescs.length)];
+
+      const rupiah = (n) => new Intl.NumberFormat("id-ID").format(n);
+      const priceFood = (i) => 12000 + (i % 10) * 2000 + (i % 3) * 1000;
+      const priceDrink = (i) => 5000 + (i % 8) * 1500;
+      const randDesc = () => descs[Math.floor(Math.random() * descs.length)];
+      const esc = (s) => s.replace(/'/g, "\\'");
+
+      function renderMenus() {
+        const foodEl = document.getElementById("food");
+        const drinkEl = document.getElementById("drink");
+
+        foodEl.innerHTML = foods
+          .map((name, i) => {
+            const p = priceFood(i);
+            return `
+      <div class="cardx">
+        <img src="${foodImgs[i % foodImgs.length]}" alt="${name}">
+        <div class="body">
+          <h6>${name}</h6>
+          <div class="desc">${randFoodDesc()}</div>
+          <div class="rowx">
+            <div class="price">Rp ${rupiah(p)}</div>
+            <button class="btn-add" onclick="addCart('${esc(
+              name
+            )}', ${p})">Tambah</button>
+          </div>
+        </div>
+      </div>
+    `;
+          })
+          .join("");
+
+        drinkEl.innerHTML = drinks
+          .map((name, i) => {
+            const p = priceDrink(i);
+            return `
+      <div class="cardx">
+        <img src="${drinkImgs[i % drinkImgs.length]}" alt="${name}">
+        <div class="body">
+          <h6>${name}</h6>
+          <div class="desc">${randDrinkDesc()}</div>
+
+
+          <div class="rowx">
+            <div class="price">Rp ${rupiah(p)}</div>
+            <button class="btn-add" onclick="addCart('${esc(
+              name
+            )}', ${p})">Tambah</button>
+          </div>
+        </div>
+      </div>
+    `;
+          })
+          .join("");
+      }
+
+      function openTab(which) {
+        document.getElementById("food").style.display =
+          which === "food" ? "grid" : "none";
+        document.getElementById("drink").style.display =
+          which === "drink" ? "grid" : "none";
+        document
+          .getElementById("btnFood")
+          .classList.toggle("active", which === "food");
+        document
+          .getElementById("btnDrink")
+          .classList.toggle("active", which === "drink");
+      }
+
+      const panel = document.getElementById("cartPanel");
+      const cartItemsEl = document.getElementById("cartItems");
+      const cartCountEl = document.getElementById("cartCount");
+      const totalEl = document.getElementById("total");
+      const orderTypeEl = document.getElementById("orderType");
+      const payMethodEl = document.getElementById("payMethod");
+
+      let cart = [];
+      const takeAwayFee = 5000;
+
+      function toggleCart() {
+        panel.classList.toggle("show");
+      }
+
+      function requireLogin() {
+        const ok =
+          localStorage.getItem("login") === "true" &&
+          JSON.parse(localStorage.getItem("currentUser"));
+        if (!ok) {
+          alert("Silakan login dulu untuk memesan.");
+          location.href = "login.html";
+          return false;
+        }
+        return true;
+      }
+
+      function renderCart() {
+        cartCountEl.textContent = cart.reduce((s, x) => s + x.qty, 0);
+        if (cart.length === 0) {
+          cartItemsEl.innerHTML = `<div style="color:#6f5a44">Keranjang masih kosong.</div>`;
+        } else {
+          cartItemsEl.innerHTML = cart
+            .map(
+              (x) => `
+      <div class="item">
+        <div class="name">${x.name}</div>
+        <div class="meta">Rp ${rupiah(x.price)} x ${x.qty} = <b>Rp ${rupiah(
+                x.price * x.qty
+              )}</b></div>
+        <div class="qty">
+          <button onclick="dec('${esc(x.name)}')">-</button>
+          <b>${x.qty}</b>
+          <button onclick="inc('${esc(x.name)}')">+</button>
+        </div>
+      </div>
+    `
+            )
+            .join("");
+        }
+        totalEl.textContent = rupiah(calcTotal());
+      }
+
+      function calcTotal() {
+        const sub = cart.reduce((s, x) => s + x.price * x.qty, 0);
+        const fee = orderTypeEl.value === "takeaway" ? takeAwayFee : 0;
+        return sub + fee;
+      }
+
+      function addCart(name, price) {
+        if (!requireLogin()) return;
+        const idx = cart.findIndex((i) => i.name === name);
+        if (idx >= 0) cart[idx].qty++;
+        else cart.push({ name, price, qty: 1 });
+        renderCart();
+        panel.classList.add("show");
+      }
+      function inc(name) {
+        const it = cart.find((i) => i.name === name);
+        if (it) {
+          it.qty++;
+          renderCart();
+        }
+      }
+      function dec(name) {
+        const it = cart.find((i) => i.name === name);
+        if (!it) return;
+        it.qty--;
+        if (it.qty <= 0) cart = cart.filter((i) => i.name !== name);
+        renderCart();
+      }
+      orderTypeEl.addEventListener("change", renderCart);
+
+      function checkout() {
+        if (!requireLogin()) return;
+        if (cart.length === 0) {
+          alert("Keranjang masih kosong.");
+          return;
+        }
+
+        const type =
+          orderTypeEl.value === "takeaway"
+            ? "Take Away (+ Rp 5.000)"
+            : "Dine In";
+        const pay = payMethodEl.value;
+
+        alert(
+          "Checkout berhasil (simulasi)\n\n" +
+            "Tipe: " +
+            type +
+            "\n" +
+            "Pembayaran: " +
+            pay +
+            "\n" +
+            "Total: Rp " +
+            rupiah(calcTotal())
+        );
+
+        cart = [];
+        renderCart();
+        panel.classList.remove("show");
+      }
+
+      /* INIT */
+      renderMenus();
+      renderCart();
+    </script>
+  </body>
+</html>
